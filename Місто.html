@@ -1,0 +1,301 @@
+<html><!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Хто ти з героїв «Міста»?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chosen Palette: Calm Harmony (Stone, Teal, White) -->
+    <!-- Application Structure Plan: A multi-step wizard SPA. Screen 1: Welcome/Character Intro (Tabs). Screen 2: One-by-one Quiz (Progress Bar). Screen 3: Dynamic Result. This structure turns a static text quiz into an engaging, guided interactive experience, improving usability and focus by presenting one piece of information (intro, one question, or result) at a time. -->
+    <!-- Visualization & Content Choices: 1. Character Intro: Report Info (Character Descriptions) -> Goal (Inform) -> Presentation (Interactive Tabs) -> Interaction (Click to show/hide) -> Justification (Reduces initial text wall) -> HTML/JS. 2. Quiz Questions: Report Info (5 Qs, 3 As) -> Goal (Interact/Collect Data) -> Presentation (Single question UI) -> Interaction (Click button to answer/advance) -> Justification (Focuses user on one question) -> JS Data/DOM. 3. Quiz Results: Report Info (Result Logic/Text) -> Goal (Inform) -> Presentation (Dynamic Text Block) -> Interaction (None, 'Retake' button) -> Justification (Clear, personalized feedback) -> JS Logic/DOM. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .tab-btn.active {
+            background-color: #0d9488;
+            color: white;
+            border-color: #0d9488;
+        }
+        .tab-btn {
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .answer-btn {
+            transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+        }
+        .answer-btn:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 min-h-screen flex items-center justify-center p-4">
+
+    <main class="max-w-3xl w-full bg-white shadow-xl rounded-2xl overflow-hidden">
+        
+        <!-- === Екран Привітання === -->
+        <section id="welcome-screen" class="p-6 sm:p-10">
+            <h1 class="text-3xl sm:text-4xl font-bold text-teal-700 mb-4 text-center">Психологічний тест</h1>
+            <h2 class="text-xl sm:text-2xl font-semibold text-stone-700 mb-6 text-center">Хто ти з героїв роману «Місто»?</h2>
+            <p class="text-base sm:text-lg text-stone-600 mb-8 text-center">
+                Цей тест допоможе визначити, чиї риси характеру переважають у твоїй особистості. Дізнайся, хто ти: амбітний інтелектуал, незалежна жінка чи чутлива мрійниця.
+            </p>
+
+            <div class="mb-8">
+                <h3 class="text-lg font-semibold text-stone-700 mb-4 text-center">Опис ключових персонажів</h3>
+                <div class="flex justify-center space-x-2 sm:space-x-4 mb-4 border-b border-stone-200" id="tabs-container">
+                    <button class="tab-btn active text-sm sm:text-base font-medium px-4 py-2 rounded-t-lg border-b-2 border-transparent" onclick="showCharacter('stepan')">🌟 Степан Радченко</button>
+                    <button class="tab-btn text-sm sm:text-base font-medium px-4 py-2 rounded-t-lg border-b-2 border-transparent text-stone-600" onclick="showCharacter('rita')">📚 Рита</button>
+                    <button class="tab-btn text-sm sm:text-base font-medium px-4 py-2 rounded-t-lg border-b-2 border-transparent text-stone-600" onclick="showCharacter('zoska')">💔 Зоська</button>
+                </div>
+                <div id="character-descriptions" class="bg-stone-50 p-4 rounded-lg border border-stone-200 min-h-[180px]">
+                    <div id="desc-stepan">
+                        <h4 class="font-semibold text-teal-700 mb-2">Символ завоювання</h4>
+                        <p class="text-sm sm:text-base text-stone-700">Амбіція, інтелект, постійне прагнення влади та самоствердження. Степан прагне не просто жити, а *завойовувати*: стати письменником, здобути незалежність та підкорити жінок.</p>
+                    </div>
+                    <div id="desc-rita" class="hidden">
+                        <h4 class="font-semibold text-teal-700 mb-2">Символ незалежності</h4>
+                        <p class="text-sm sm:text-base text-stone-700">Інтелектуальність, самодостатність, незалежність від чоловічого світу. Рита цінує свою свободу, шукає рівного партнера для розмови, а її почуття підпорядковані розуму.</p>
+                    </div>
+                    <div id="desc-zoska" class="hidden">
+                        <h4 class="font-semibold text-teal-700 mb-2">Символ чутливості</h4>
+                        <p class="text-sm sm:text-base text-stone-700">Емоційність, вразливість, жага до справжнього почуття. Зоська мрійлива, чутлива, але водночас дещо інфантильна і залежна від своїх емоцій та безумовної любові.</p>
+                    </div>
+                </div>
+            </div>
+
+            <button id="start-button" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold text-lg py-3 px-6 rounded-lg shadow-md transition duration-200">
+                Почати тест
+            </button>
+        </section>
+
+        <!-- === Екран Тесту === -->
+        <section id="quiz-screen" class="hidden p-6 sm:p-10">
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span id="question-counter" class="text-sm font-medium text-teal-700">Питання 1 з 5</span>
+                </div>
+                <div class="w-full bg-stone-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-teal-600 h-2.5 rounded-full" style="width: 20%"></div>
+                </div>
+            </div>
+
+            <h2 id="question-text" class="text-xl sm:text-2xl font-semibold text-stone-800 mb-8 min-h-[60px]"></h2>
+            
+            <div id="answer-options" class="space-y-4">
+            </div>
+        </section>
+
+        <!-- === Екран Результатів === -->
+        <section id="results-screen" class="hidden p-6 sm:p-10 text-center">
+            <h2 class="text-lg font-medium text-stone-600 mb-2">Ваш результат:</h2>
+            <h1 id="result-title" class="text-3xl sm:text-4xl font-bold text-teal-700 mb-6"></h1>
+            
+            <div class="bg-stone-50 p-6 rounded-lg border border-stone-200 text-left mb-6">
+                <h3 class="text-xl font-semibold text-stone-800 mb-3">Пояснення:</h3>
+                <p id="result-explanation" class="text-base sm:text-lg text-stone-700 mb-4"></p>
+                <h4 class="text-lg font-semibold text-stone-800 mb-2">Ризики:</h4>
+                <p id="result-risks" class="text-base text-stone-600"></p>
+            </div>
+
+            <button id="retake-button" class="w-full sm:w-auto bg-teal-600 hover:bg-teal-700 text-white font-bold text-lg py-3 px-8 rounded-lg shadow-md transition duration-200">
+                Пройти тест знову
+            </button>
+        </section>
+
+    </main>
+
+    <script>
+        const quizData = {
+            questions: [
+                {
+                    text: "Яка ваша головна мета в новому колективі (наприклад, у ВНЗ чи на роботі)?",
+                    options: [
+                        { text: "Досягти найвищого професійного рівня, щоб усі визнали мою перевагу.", value: "A" },
+                        { text: "Знайти однодумців для інтелектуальних дискусій та цікавих спільних проєктів.", value: "B" },
+                        { text: "Відчувати себе комфортно, знайти споріднену душу, якій можна довіряти.", value: "C" }
+                    ]
+                },
+                {
+                    text: "Як ви реагуєте на серйозну критику вашої роботи чи ідеї?",
+                    options: [
+                        { text: "Аналізую помилки, але перетворюю образу на паливо для подальшого, ще більш амбітного успіху.", value: "A" },
+                        { text: "Спокійно сприймаю, якщо критика логічна та обґрунтована. Якщо ні — ігнорую.", value: "B" },
+                        { text: "Засмучуюсь, сприймаю близько до серця і можу втратити мотивацію на деякий час.", value: "C" }
+                    ]
+                },
+                {
+                    text: "Що для вас є найвищою цінністю у стосунках?",
+                    options: [
+                        { text: "Почуття, що ти «завоював» цю людину, і вона підвищує твій соціальний статус.", value: "A" },
+                        { text: "Рівність, взаємоповага та можливість вести змістовні розмови.", value: "B" },
+                        { text: "Емоційна близькість, відчуття захищеності та романтичний ідеал.", value: "C" }
+                    ]
+                },
+                {
+                    text: "Ви потрапили у нове, велике місто. Що ви відчуваєте?",
+                    options: [
+                        { text: "Це виклик! Величезна сила, яку я маю підкорити і взяти своє.", value: "A" },
+                        { text: "Можливість! Нові музеї, бібліотеки, лекції. Це простір для інтелектуального зростання.", value: "B" },
+                        { text: "Небезпеку! Відчуття самотності та тривоги, але й надію на зустріч із долею.", value: "C" }
+                    ]
+                },
+                {
+                    text: "Як ви приймаєте важливі рішення?",
+                    options: [
+                        { text: "Швидко та рішуче, керуючись вигодою та логікою, іноді навіть цинічно.", value: "A" },
+                        { text: "Ретельно зважую всі «за» і «проти», використовуючи раціональний аналіз і здоровий глузд.", value: "B" },
+                        { text: "Довго вагаюся, часто прислухаюся до інтуїції або покладаюся на чиюсь думку.", value: "C" }
+                    ]
+                }
+            ],
+            results: {
+                "A": {
+                    title: "🌟 Степан Радченко",
+                    explanation: "У вас переважає тип особистості **Завойовника**. Ви — рушійна сила, орієнтована на результат. Ваша амбіція є вашою головною мотивацією, а інтелект — інструментом для досягнення цілей. Ви сприймаєте життєві ситуації, як Степан сприймав Місто — як об'єкт, який потрібно підкорити.",
+                    risks: "Схильність до самотності на вершині, ризик знецінення почуттів та надмірного цинізму в гонитві за успіхом."
+                },
+                "B": {
+                    title: "📚 Рита",
+                    explanation: "Ви втілюєте тип особистості **Незалежного Інтелектуала**. Ви цінуєте свою свободу, освіту та самодостатність понад усе. Ви шукаєте рівності у стосунках і не приймаєте маніпуляцій чи патріархальних стереотипів. Як і Рита, ви керуєтеся розумом, і тому є однією з найсильніших та найбільш адаптованих до сучасного світу особистостей.",
+                    risks: "Надмірна раціональність, яка може призвести до емоційної відчуженості та труднощів у прояві справжньої вразливості."
+                },
+                "C": {
+                    title: "💔 Зоська",
+                    explanation: "Ваш тип особистості — **Чутлива Мрійниця**. Ви живете серцем, і емоційні зв'язки є для вас пріоритетом. Ви відкриті до романтики, шукаєте глибокого сенсу у стосунках і схильні довіряти людям. Ваша чутливість робить вас емпатичною, але й вразливою.",
+                    risks: "Висока емоційна залежність, схильність до ідеалізації партнерів та втеча від реальних проблем у світ мрій."
+                }
+            },
+            characters: {
+                "stepan": "desc-stepan",
+                "rita": "desc-rita",
+                "zoska": "desc-zoska"
+            }
+        };
+
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        
+        const questionText = document.getElementById('question-text');
+        const questionCounter = document.getElementById('question-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const answerOptionsContainer = document.getElementById('answer-options');
+        
+        const resultTitle = document.getElementById('result-title');
+        const resultExplanation = document.getElementById('result-explanation');
+        const resultRisks = document.getElementById('result-risks');
+        
+        const startButton = document.getElementById('start-button');
+        const retakeButton = document.getElementById('retake-button');
+        
+        const tabsContainer = document.getElementById('tabs-container');
+        const characterDescriptions = document.getElementById('character-descriptions');
+
+        function showScreen(screen) {
+            welcomeScreen.classList.add('hidden');
+            quizScreen.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            screen.classList.remove('hidden');
+        }
+
+        function showCharacter(charKey) {
+            Object.values(quizData.characters).forEach(descId => {
+                document.getElementById(descId).classList.add('hidden');
+            });
+            document.getElementById(quizData.characters[charKey]).classList.remove('hidden');
+            
+            Array.from(tabsContainer.children).forEach(tab => {
+                tab.classList.remove('active', 'text-stone-600');
+                if (tab.getAttribute('onclick') === `showCharacter('${charKey}')`) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.add('text-stone-600');
+                }
+            });
+        }
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = [];
+            loadQuestion();
+            showScreen(quizScreen);
+        }
+
+        function loadQuestion() {
+            const question = quizData.questions[currentQuestionIndex];
+            questionText.textContent = question.text;
+            
+            questionCounter.textContent = `Питання ${currentQuestionIndex + 1} з ${quizData.questions.length}`;
+            progressBar.style.width = `${((currentQuestionIndex + 1) / quizData.questions.length) * 100}%`;
+            
+            answerOptionsContainer.innerHTML = '';
+            
+            question.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option.text;
+                button.classList.add(
+                    'answer-btn', 'w-full', 'text-left', 'p-4', 'sm:p-5', 'rounded-lg', 'border-2', 'border-stone-300', 
+                    'text-stone-700', 'font-medium', 'hover:border-teal-500', 'hover:bg-teal-50', 'focus:outline-none', 
+                    'focus:ring-2', 'focus:ring-teal-500', 'focus:ring-opacity-50'
+                );
+                button.onclick = () => selectAnswer(option.value);
+                answerOptionsContainer.appendChild(button);
+            });
+        }
+
+        function selectAnswer(value) {
+            userAnswers.push(value);
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < quizData.questions.length) {
+                loadQuestion();
+            } else {
+                calculateResult();
+            }
+        }
+
+        function calculateResult() {
+            const counts = { 'A': 0, 'B': 0, 'C': 0 };
+            userAnswers.forEach(answer => {
+                counts[answer]++;
+            });
+
+            let resultKey = 'C'; 
+            if (counts['A'] > counts['B'] && counts['A'] > counts['C']) {
+                resultKey = 'A';
+            } else if (counts['B'] > counts['A'] && counts['B'] > counts['C']) {
+                resultKey = 'B';
+            } else if (counts['C'] > counts['A'] && counts['C'] > counts['B']) {
+                resultKey = 'C';
+            } else if (counts['A'] === counts['B'] && counts['A'] > counts['C']) {
+                resultKey = 'A'; 
+            } else if (counts['A'] === counts['C'] && counts['A'] > counts['B']) {
+                resultKey = 'A'; 
+            } else if (counts['B'] === counts['C'] && counts['B'] > counts['A']) {
+                resultKey = 'B'; 
+            } else {
+                resultKey = 'A';
+            }
+            
+            displayResult(resultKey);
+        }
+
+        function displayResult(key) {
+            const result = quizData.results[key];
+            resultTitle.textContent = result.title;
+            resultExplanation.innerHTML = result.explanation.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-stone-800">$1</strong>');
+            resultRisks.textContent = result.risks;
+            showScreen(resultsScreen);
+        }
+
+        startButton.addEventListener('click', startQuiz);
+        retakeButton.addEventListener('click', startQuiz);
+        
+        window.showCharacter = showCharacter;
+    </script>
+</body>
+</html>
